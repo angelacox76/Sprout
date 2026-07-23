@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sprout — Angela's ECSE Teacher Assistant • v0.3</title>
+<style>
+  :root{
+    --sage:#a8c3a0;
+    --sage-dark:#6f8f68;
+    --sage-light:#eef5eb;
+    --pink:#e8c2cc;
+    --pink-light:#fbf0f3;
+    --cream:#fffdf8;
+    --ink:#33403a;
+    --muted:#6f7d75;
+    --line:#dfe8df;
+    --shadow:0 10px 30px rgba(71,91,78,.10);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(180deg,#f7fbf6 0%,#fffafc 100%);
+    color:var(--ink);
+  }
+  .app{
+    display:grid;
+    grid-template-columns:230px 1fr;
+    min-height:100vh;
+  }
+  aside{
+    background:#ffffffcc;
+    backdrop-filter:blur(8px);
+    border-right:1px solid var(--line);
+    padding:24px 18px;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-weight:700;font-size:24px;margin-bottom:28px;
+  }
+  .logo{
+    width:42px;height:42px;border-radius:14px;
+    background:var(--sage-light);
+    display:grid;place-items:center;font-size:24px;
+  }
+  nav button{
+    width:100%;border:0;background:transparent;text-align:left;
+    padding:12px 14px;border-radius:12px;margin:4px 0;
+    font-size:15px;color:var(--ink);cursor:pointer;
+  }
+  nav button:hover, nav button.active{background:var(--sage-light)}
+  main{padding:32px;max-width:1400px;width:100%}
+  .topbar{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:20px;
+    margin-bottom:24px;
+  }
+  h1{margin:0 0 6px;font-size:32px}
+  .subtitle{color:var(--muted);margin:0}
+  .pill{
+    background:var(--pink-light);border:1px solid #f1dbe1;
+    padding:10px 14px;border-radius:999px;font-size:14px;
+  }
+  .grid{display:grid;gap:18px}
+  .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{
+    background:white;border:1px solid var(--line);border-radius:20px;
+    padding:20px;box-shadow:var(--shadow);
+  }
+  .card h2,.card h3{margin-top:0}
+  .section-title{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    margin-bottom:14px;
+  }
+  .btn{
+    border:0;border-radius:12px;padding:11px 16px;cursor:pointer;
+    font-weight:700;font-size:14px;
+  }
+  .btn-primary{background:var(--sage-dark);color:white}
+  .btn-soft{background:var(--sage-light);color:var(--sage-dark)}
+  .btn-pink{background:var(--pink-light);color:#9a5d6c}
+  .quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .quick-actions button{
+    background:white;border:1px solid var(--line);border-radius:16px;
+    padding:18px;text-align:left;cursor:pointer;font-weight:700;
+  }
+  .quick-actions button:hover{background:var(--sage-light)}
+  .week-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .day{
+    border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;
+    cursor:pointer;text-align:center;
+  }
+  .day strong{display:block;margin-bottom:5px}
+  .day.active{background:var(--pink-light);border-color:#eacbd3}
+  label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#536158}
+  input, textarea, select{
+    width:100%;padding:11px 12px;border:1px solid #cfd9d0;border-radius:11px;
+    font:inherit;background:white;color:var(--ink);
+  }
+  textarea{min-height:95px;resize:vertical}
+  .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .form-grid .full{grid-column:1/-1}
+  .rotation-card{
+    padding:16px;border-radius:16px;background:var(--sage-light);
+    border:1px solid #dce9d8;
+  }
+  .rotation-card:nth-child(2){background:var(--pink-light);border-color:#f0dce2}
+  .rotation-card:nth-child(3){background:#fff8e8;border-color:#f1e4bf}
+  .note-row{display:flex;gap:10px}
+  .note-list{margin:14px 0 0;padding:0;list-style:none}
+  .note-list li{
+    display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf1ed;
+  }
+  .note-list li.done span{text-decoration:line-through;color:#9aa49e}
+  .screen{display:none}
+  .screen.active{display:block}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{
+    border:1px solid var(--line);background:white;padding:9px 12px;border-radius:10px;
+    cursor:pointer;
+  }
+  .tab.active{background:var(--sage-light);border-color:#cfe0ca}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+  .savebar{
+    position:sticky;bottom:18px;margin-top:20px;display:flex;justify-content:flex-end;
+  }
+  .saved{
+    background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:999px;
+    margin-right:10px;display:none;
+  }
+  @media(max-width:900px){
+    .app{grid-template-columns:1fr}
+    aside{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+    nav{display:flex;gap:6px;overflow:auto}
+    nav button{min-width:max-content}
+    main{padding:20px}
+    .grid-2,.grid-3,.quick-actions,.form-grid{grid-template-columns:1fr}
+    .week-strip{grid-template-columns:1fr 1fr}
+  }
+  @media print{
+    aside,.topbar,.quick-actions,.tabs,.savebar,.no-print{display:none!important}
+    body{background:white}
+    main{padding:0}
+    .card{box-shadow:none;break-inside:avoid}
+    .screen{display:none!important}
+    #planner{display:block!important}
+    .tab-panel{display:block!important}
+  }
+
+  .week-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+  .status-pill{display:inline-flex;align-items:center;gap:6px;background:var(--sage-light);border:1px solid var(--line);padding:7px 11px;border-radius:999px;font-size:13px;font-weight:700}
+  .admin-table{width:100%;border-collapse:collapse;font-size:13px}
+  .admin-table th,.admin-table td{border:1px solid var(--line);padding:10px;vertical-align:top;text-align:left}
+  .admin-table th{background:var(--sage-light)}
+  .admin-table textarea{min-height:105px;border:0;padding:0;background:transparent;resize:vertical}
+  .mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .mini-grid > div{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .mini-grid strong{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  @media(max-width:900px){.mini-grid{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">🌱</div><span>Sprout</span></div>
+    <nav>
+      <button class="active" data-screen="dashboard">🏠 Dashboard</button>
+      <button data-screen="planner">📚 Weekly Planner</button>
+      <button data-screen="readaloud">📖 Read Aloud</button>
+      <button data-screen="materials">📦 Materials</button>
+      <button data-screen="calendar">📅 Calendar & ARDs</button>
+      <button data-screen="adminview">📄 Admin Weekly View</button>
+      <button onclick="window.print()">🖨️ Print</button>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1 id="greeting">Good afternoon, Angela!</h1>
+        <p class="subtitle">Less time planning. More time teaching.</p>
+      </div>
+      <div class="pill" id="today"></div>
+    </div>
+
+    <section id="dashboard" class="screen active">
+      <div class="card">
+        <div class="section-title">
+          <h2>This Week</h2>
+          <button class="btn btn-primary" onclick="showScreen('planner')">+ Create New Week</button>
+        </div>
+        <div class="week-strip">
+          <div class="day active" onclick="openDay('Monday')"><strong>Monday</strong><span>Open Daily Command Center</span></div>
+          <div class="day" onclick="openDay('Tuesday')"><strong>Tuesday</strong><span>Open Daily Command Center</span></div>
+          <div class="day" onclick="openDay('Wednesday')"><strong>Wednesday</strong><span>Open Daily Command Center</span></div>
+          <div class="day" onclick="openDay('Thursday')"><strong>Thursday</strong><span>Open Daily Command Center</span></div>
+          <div class="day" onclick="openDay('Friday')"><strong>Friday</strong><span>Open Daily Command Center</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Quick Actions</h2>
+        <div class="quick-actions">
+          <button onclick="showScreen('planner')">📚 View Weekly Plan</button>
+          <button onclick="showScreen('readaloud')">📖 Interactive Read Aloud</button>
+          <button onclick="showScreen('materials')">📦 Materials List</button>
+          <button onclick="window.print()">🖨️ Print Weekly Plan</button>
+          <button onclick="document.getElementById('brainInput').focus()">💡 Brain Dump</button>
+          <button onclick="saveAll()">💾 Save Everything</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Weekly Overview</h2>
+          <div class="form-grid">
+            <div><label>Week</label><input id="week" value="1.2"></div>
+            <div><label>Theme</label><input id="theme" value="Welcome to School"></div>
+            <div><label>Book of the Week</label><input id="book" value="Llama Llama Misses Mama"></div>
+            <div><label>Letter</label><input id="letter" value="S"></div>
+            <div><label>Number</label><input id="number" value="1"></div>
+            <div><label>Shape</label><input id="shape" value="Circle"></div>
+            <div><label>Color</label><input id="color" value="Red"></div>
+            <div><label>Core Word</label><input id="coreWord" value="GO"></div>
+            <div class="full"><label>Essential Question</label><input id="essential" value="How do we learn and play together at school?"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Reminders & Brain Dump</h2>
+          <div class="note-row">
+            <input id="brainInput" placeholder="Type a reminder or idea...">
+            <button class="btn btn-pink" onclick="addNote()">Add</button>
+          </div>
+          <ul id="noteList" class="note-list"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Today's Rotations</h2>
+        <div class="grid grid-3">
+          <div class="rotation-card">
+            <h3>Rotation 1</h3>
+            <label>Leader</label><input id="r1leader" value="Teacher">
+            <label style="margin-top:10px">Focus</label><input id="r1focus" value="Art / Fine Motor">
+          </div>
+          <div class="rotation-card">
+            <h3>Rotation 2</h3>
+            <label>Leader</label><input id="r2leader" value="Para 1">
+            <label style="margin-top:10px">Focus</label><input id="r2focus" value="Language / Core Word">
+          </div>
+          <div class="rotation-card">
+            <h3>Rotation 3</h3>
+            <label>Leader</label><input id="r3leader" value="Para 2">
+            <label style="margin-top:10px">Focus</label><input id="r3focus" value="Math / Technology">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="planner" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <h2>Weekly Planning Workspace</h2>
+            <p class="subtitle">Start with a real ECSE week, then edit anything to fit your class.</p>
+          </div>
+          <button class="btn btn-soft no-print" onclick="showScreen('dashboard')">← Dashboard</button>
+        </div>
+        <div class="week-tools no-print">
+          <button class="btn btn-primary" onclick="loadWeek12()">🌱 Load Week 1.2 Plan</button>
+          <button class="btn btn-soft" onclick="showScreen('adminview');renderAdminView()">Preview Admin Chart</button>
+          <span class="status-pill">✓ Editable & saved in this browser</span>
+        </div>
+        <div class="tabs" id="tabs"></div>
+        <div id="tabPanels"></div>
+      </div>
+    </section>
+
+    <section id="readaloud" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <h2>Interactive Read Aloud</h2>
+          <button class="btn btn-soft" onclick="showScreen('dashboard')">← Dashboard</button>
+        </div>
+        <div class="form-grid">
+          <div><label>Book Title</label><input id="ra_book" value="Llama Llama Misses Mama"></div>
+          <div><label>Learning Objective</label><input id="ra_objective" value="Students will answer questions about characters and events."></div>
+          <div class="full"><label>Before-Reading Question</label><textarea id="ra_before">How do you feel when you go somewhere new?</textarea></div>
+          <div class="full"><label>Vocabulary</label><textarea id="ra_vocab">school, nervous, comfort, family</textarea></div>
+          <div class="full"><label>Questions During Reading</label><textarea id="ra_during">How is Chester feeling? What does his mother do to help him?</textarea></div>
+          <div class="full"><label>After-Reading Question</label><textarea id="ra_after">What can help us feel safe at school?</textarea></div>
+          <div class="full"><label>Student Response Options</label><textarea id="ra_response">Pointing, choosing from pictures, one-word answers, short phrases, AAC.</textarea></div>
+          <div class="full"><label>Visuals, Props, or Supports</label><textarea id="ra_visuals">Character picture cards, emotion visuals, stuffed raccoon.</textarea></div>
+          <div class="full"><label>Differentiation / Accommodations</label><textarea id="ra_diff">Repeat questions, allow wait time, offer two choices, model responses.</textarea></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="daily" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <h2 id="dailyTitle">Monday Command Center</h2>
+            <p class="subtitle">Everything you need for this school day, in one place.</p>
+          </div>
+          <button class="btn btn-soft" onclick="showScreen('dashboard')">← Dashboard</button>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card" style="box-shadow:none">
+            <h3>📅 Appointments & Deadlines</h3>
+            <textarea id="dailyAppointments" placeholder="Example: 2:00 ARD; 3:15 faculty meeting"></textarea>
+          </div>
+          <div class="card" style="box-shadow:none">
+            <h3>⭐ Today's Focus</h3>
+            <textarea id="dailyFocus" placeholder="Example: Practice classroom routines and collect communication data."></textarea>
+          </div>
+        </div>
+
+        <div class="card" style="box-shadow:none;margin-top:16px">
+          <h3>📚 Today's Lesson Plan</h3>
+          <div class="form-grid">
+            <div class="full"><label>We Will</label><textarea id="dailyWeWill"></textarea></div>
+            <div class="full"><label>I Can</label><textarea id="dailyICan"></textarea></div>
+            <div class="full"><label>Whole Group / Read Aloud</label><textarea id="dailyWholeGroup"></textarea></div>
+            <div><label>Art / Fine Motor</label><textarea id="dailyArt"></textarea></div>
+            <div><label>Language / Core Word</label><textarea id="dailyLanguage"></textarea></div>
+            <div><label>Math / Technology</label><textarea id="dailyMath"></textarea></div>
+            <div><label>Accommodations / Modifications</label><textarea id="dailyAccommodations"></textarea></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card" style="box-shadow:none">
+            <h3>🎨 Today's Rotations</h3>
+            <textarea id="dailyRotations">Rotation 1 — Teacher: Art / Fine Motor
+Rotation 2 — Para 1: Language / Core Word
+Rotation 3 — Para 2: Math / Technology</textarea>
+          </div>
+          <div class="card" style="box-shadow:none">
+            <h3>📦 Materials Needed Today</h3>
+            <textarea id="dailyMaterials" placeholder="List only the materials needed for this day."></textarea>
+          </div>
+        </div>
+
+        <div class="card" style="box-shadow:none;margin-top:16px">
+          <h3>📝 End-of-Day Notes</h3>
+          <textarea id="dailyNotes" placeholder="What worked? What should change tomorrow? Any student observations?"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section id="calendar" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <h2>Calendar, Meetings & ARDs</h2>
+            <p class="subtitle">For now, add important dates here. Google Calendar syncing comes next.</p>
+          </div>
+          <button class="btn btn-soft" onclick="showScreen('dashboard')">← Dashboard</button>
+        </div>
+        <div class="grid grid-2">
+          <div>
+            <label>Monday</label><textarea id="calMonday" placeholder="Meetings, ARDs, duties, deadlines..."></textarea>
+            <label style="margin-top:12px">Tuesday</label><textarea id="calTuesday"></textarea>
+            <label style="margin-top:12px">Wednesday</label><textarea id="calWednesday"></textarea>
+          </div>
+          <div>
+            <label>Thursday</label><textarea id="calThursday"></textarea>
+            <label style="margin-top:12px">Friday</label><textarea id="calFriday"></textarea>
+            <label style="margin-top:12px">Upcoming / Next Week</label><textarea id="calUpcoming"></textarea>
+          </div>
+        </div>
+        <div class="card" style="box-shadow:none;margin-top:18px;background:var(--sage-light)">
+          <h3>Future Google Calendar Connection</h3>
+          <p style="margin-bottom:0">Eventually this page can automatically display meetings, ARDs, duties, school events, and deadlines from your Google Calendar. Nothing is connected to your school account in this prototype.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="adminview" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <h2>Admin-Friendly Weekly Lesson Plan</h2>
+            <p class="subtitle">A clean chart for printing, saving as PDF, or copying into Google Docs.</p>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-soft" onclick="showScreen('planner')">← Edit Plan</button>
+            <button class="btn btn-primary" onclick="renderAdminView();window.print()">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="mini-grid" style="margin-bottom:16px">
+          <div><strong>Week</strong><span id="av_week"></span></div>
+          <div><strong>Theme</strong><span id="av_theme"></span></div>
+          <div><strong>Book</strong><span id="av_book"></span></div>
+          <div><strong>Core Word</strong><span id="av_core"></span></div>
+          <div><strong>Letter</strong><span id="av_letter"></span></div>
+          <div><strong>Number</strong><span id="av_number"></span></div>
+          <div><strong>Shape</strong><span id="av_shape"></span></div>
+          <div><strong>Color</strong><span id="av_color"></span></div>
+        </div>
+
+        <p><strong>Essential Question:</strong> <span id="av_eq"></span></p>
+        <p><strong>Weekly Vocabulary:</strong> <span id="av_vocab"></span></p>
+
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th style="width:9%">Day</th>
+                <th style="width:18%">We Will / I Can</th>
+                <th style="width:19%">Whole Group / Read Aloud</th>
+                <th style="width:18%">Create & Make</th>
+                <th style="width:18%">Talk Together</th>
+                <th style="width:18%">Think & Discover</th>
+              </tr>
+            </thead>
+            <tbody id="adminRows"></tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:18px">
+          <div class="card" style="box-shadow:none">
+            <h3>Accommodations & ECSE Supports</h3>
+            <div id="av_supports"></div>
+          </div>
+          <div class="card" style="box-shadow:none">
+            <h3>Weekly Materials</h3>
+            <div id="av_materials"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="materials" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <h2>Materials List</h2>
+          <button class="btn btn-soft" onclick="showScreen('dashboard')">← Dashboard</button>
+        </div>
+        <textarea id="materialsText" style="min-height:350px">• Llama Llama Misses Mama
+• Red construction paper
+• Glue sticks
+• Child-safe scissors
+• Circle shape cards
+• Number 1 cards
+• Core word “GO” visuals
+• Crayons and markers
+• Counting manipulatives
+• Emotion picture cards</textarea>
+      </div>
+    </section>
+
+    <div class="savebar">
+      <span id="savedMsg" class="saved">Saved ✓</span>
+      <button class="btn btn-primary" onclick="saveAll()">Save</button>
+    </div>
+  </main>
+</div>
+
+<script>
+const days = ["Weekly Overview","Monday","Tuesday","Wednesday","Thursday","Friday","Rotations","Interactive Read Aloud","Materials List"];
+const fields = ["We Will statement","I Can statement","Whole-group / Interactive Read Aloud","Create & Make — Art / Fine Motor","Talk Together — Language / Core Word","Think & Discover — Math / Technology","Accommodations and modifications","Materials"];
+
+const week12 = {
+  overview:{
+    plan_week:"1.2 • Aug. 17–21",
+    plan_theme:"School: We Can Learn About School",
+    plan_book:"Llama Llama Misses Mama",
+    plan_core:"GO",
+    plan_eq:"What do we do at school?",
+    plan_letter:"A",
+    plan_number:"1",
+    plan_shape:"Circle",
+    plan_color:"Blue",
+    plan_trait:"Kindness",
+    plan_vocab:"teacher, friend, school, book, line, backpack, crayons, glue, scissors, pencil"
+  },
+  days:{
+    Monday:[
+      "We will learn about school supplies, the letter A, and the word GO.",
+      "I can match a school supply, notice the letter A, and use GO with words, pictures, gestures, or AAC.",
+      "Introduce Llama Llama Misses Mama. Preview the cover, identify Llama and Mama, discuss feelings about coming to school, and match real school supplies to pictures.",
+      "Paint-dauber crayon. Students identify the crayon and practice controlled stamping.",
+      "Model GO on the core board/device. Students press play-dough onto GO and use GO during movement or turn-taking.",
+      "Letter A introduction: ABC song, letter-A video/song, and matching objects or pictures that begin with A.",
+      "Use visual schedule, first-then language, two choices, modeled responses, AAC/core board, gestures, and extra wait time.",
+      "Book, school-supply picture cards, real supplies, letter A cards, paint daubers, crayon page, play-dough, core boards."
+    ],
+    Tuesday:[
+      "We will identify blue, talk about school supplies, and practice GO.",
+      "I can find something blue and use GO to participate.",
+      "Reread selected pages. Match school-supply clipart, label items, and ask: How is Llama feeling? What helps Llama at school?",
+      "Torn-paper blue crayon. Tear and glue paper pieces to strengthen grasp and bilateral coordination.",
+      "Paint-dauber GO activity. Model GO before each turn and accept speech, sign, pointing, gesture, or AAC.",
+      "Color blue: blue-object matching board, blue song, and classroom hunt for one blue item.",
+      "Reduce field size, provide hand-under-hand support as needed, repeat directions, offer picture choices, and reinforce all communication attempts.",
+      "Blue poster/items, matching board, torn blue paper, glue, crayon template, bingo daubers, GO page, core boards."
+    ],
+    Wednesday:[
+      "We will count one object, name school supplies, and practice putting items in or on.",
+      "I can count one and use GO during an activity.",
+      "Read and act out school-supply pages. Students choose an item, name or point to it, and place it on a backpack picture.",
+      "Paint-dauber backpack. Identify backpack parts and practice the words in/on while decorating.",
+      "GO put-in activity: place pictures or toy objects that go into a container; model GO for each action.",
+      "Number 1: counting song, identify numeral 1, and count one school item onto a mat.",
+      "Use adapted handles or larger pieces, visual number model, one-step directions, repetition, AAC modeling, and errorless choice when needed.",
+      "Backpack picture, school-supply pieces, number 1 cards, one-count mats, manipulatives, container, GO visuals, paint daubers."
+    ],
+    Thursday:[
+      "We will explore circles, use school words, and practice GO.",
+      "I can find or make a circle and tell something to GO.",
+      "Reread and sequence simple events: Llama comes to school, feels sad, participates, and Mama returns. Students place school supplies in a backpack.",
+      "Circle stamping with paper-towel rolls. Students identify and make circles using paint.",
+      "GO put-in activity with vehicles or school items. Students direct the item to GO using their preferred communication mode.",
+      "Shape circle: circle song, feel/trace a circle, sort circles from one contrasting shape, and find circles in the classroom.",
+      "Use tactile shapes, high-contrast visuals, limited choices, repeated models, movement breaks, and peer/adult modeling.",
+      "Circle shapes, contrasting shapes, paper-towel rolls, paint, backpack prop, school-supply pictures, toy vehicles, GO board."
+    ],
+    Friday:[
+      "We will review our school words and weekly concepts.",
+      "I can show what I learned about A, blue, 1, circle, school supplies, and GO.",
+      "Picture walk and retell Llama Llama Misses Mama using emotion and event cards. Review the message that school is safe and grown-ups return.",
+      "Decorate a backpack or complete a pencil snack/visual recipe, depending on classroom needs and time.",
+      "GO road activity: move a car along a path after communicating GO. Review GO in classroom routines.",
+      "Weekly concept review through songs and matching: A, blue, number 1, and circle. Quick teacher observation/data check.",
+      "Offer response options, simplify review tasks, use familiar visuals, allow movement responses, and collect data within natural play.",
+      "Weekly concept posters/cards, backpack craft or snack ingredients, visual recipe, toy cars, road strip, GO visuals, data sheet."
+    ]
+  },
+  rotations:`Create & Make — Art, fine motor, pre-writing, and adaptive skills
+Talk Together — Interactive read aloud, oral language, communication, AAC, and literacy
+Think & Discover — Math, science, STEM, technology, and problem solving`,
+  readaloud:{
+    ra_book:"Llama Llama Misses Mama",
+    ra_objective:"Students will identify characters and feelings, answer questions about school events, and participate using speech, pictures, gestures, or AAC.",
+    ra_before:"Look at the cover. Who do you see? Where might Llama be going? How might someone feel on the first day of school?",
+    ra_vocab:"llama, mama, teacher, school, friend, sad, play, return",
+    ra_during:"Who is this? How does Llama feel? What are the children doing at school? What helps Llama begin to feel better? What do you think will happen next?",
+    ra_after:"What can we do at school? Who helps us at school? What can help when we miss our family?",
+    ra_response:"Point to a picture; select from two choices; imitate an action; use an emotion card; answer with one word or a short phrase; use a core board or AAC device.",
+    ra_visuals:"Character cards, school pictures, emotion visuals, first/then board, core board, real school supplies, simple event-sequencing cards.",
+    ra_diff:"Pause for processing time, repeat and simplify questions, model responses, accept all communication modes, reduce choices, use objects and pictures, and provide movement participation."
+  },
+  materials:`• Llama Llama Misses Mama
+• Real school supplies and picture cards
+• Core word GO boards/device access
+• Letter A cards and beginning-sound objects
+• Blue objects and matching board
+• Number 1 cards and counting mats
+• Circle shapes and sorting materials
+• Crayon and backpack craft pages
+• Paint daubers, paint, paper-towel rolls
+• Torn paper, glue, crayons, scissors
+• Play-dough
+• Toy vehicles and GO road strip
+• Emotion and sequencing cards
+• Visual schedule, first-then board, choice boards`
+};
+
+function buildTabs(){
+  const tabs=document.getElementById("tabs");
+  const panels=document.getElementById("tabPanels");
+  days.forEach((day,i)=>{
+    const b=document.createElement("button");
+    b.className="tab"+(i===0?" active":"");
+    b.textContent=day;
+    b.onclick=()=>activateTab(i);
+    tabs.appendChild(b);
+
+    const p=document.createElement("div");
+    p.className="tab-panel"+(i===0?" active":"");
+    if(i===0){
+      p.innerHTML=`<div class="form-grid">
+        <div><label>Week</label><input data-key="plan_week"></div>
+        <div><label>Theme</label><input data-key="plan_theme"></div>
+        <div><label>Book of the Week</label><input data-key="plan_book"></div>
+        <div><label>Core Word</label><input data-key="plan_core"></div>
+        <div class="full"><label>Essential Question</label><input data-key="plan_eq"></div>
+        <div><label>Letter</label><input data-key="plan_letter"></div>
+        <div><label>Number</label><input data-key="plan_number"></div>
+        <div><label>Shape</label><input data-key="plan_shape"></div>
+        <div><label>Color</label><input data-key="plan_color"></div>
+        <div><label>Character Trait</label><input data-key="plan_trait"></div>
+        <div class="full"><label>Weekly Vocabulary</label><textarea data-key="plan_vocab"></textarea></div>
+      </div>`;
+    } else if(day==="Rotations"){
+      p.innerHTML=`<h3>Master Rotation Framework</h3><div class="form-grid">
+        <div class="full"><label>Rotation Structure</label><textarea data-key="Rotations_0" style="min-height:250px"></textarea></div>
+        <div class="full"><label>Adult Language / Facilitation Notes</label><textarea data-key="Rotations_1">Model concise language, narrate student actions, provide choices, pause for communication, and extend each response by one word.</textarea></div>
+        <div class="full"><label>IEP Connections</label><textarea data-key="Rotations_2">Communication • Fine Motor • Social Skills • Behavior/Regulation • Independence • Early Academics</textarea></div>
+      </div>`;
+    } else if(day==="Interactive Read Aloud"){
+      p.innerHTML=`<h3>Interactive Read Aloud</h3><p>Use the dedicated Interactive Read Aloud page to plan the full lesson.</p><button class="btn btn-primary" onclick="showScreen('readaloud')">Open Read Aloud Planner</button>`;
+    } else if(day==="Materials List"){
+      p.innerHTML=`<h3>Weekly Materials</h3><textarea data-key="Materials_List" style="min-height:350px"></textarea>`;
+    } else {
+      p.innerHTML=`<h3>${day}</h3><div class="form-grid">${
+        fields.map((f,j)=>`<div class="${j>1?'full':''}"><label>${f}</label><textarea data-key="${day}_${j}"></textarea></div>`).join("")
+      }</div>`;
+    }
+    panels.appendChild(p);
+  });
+}
+
+function loadWeek12(){
+  if(!confirm("Load the Week 1.2 sample plan? This will replace the current weekly planner entries.")) return;
+  Object.entries(week12.overview).forEach(([key,val])=>{
+    const el=document.querySelector(`[data-key="${key}"]`);
+    if(el) el.value=val;
+  });
+  Object.entries(week12.days).forEach(([day,vals])=>{
+    vals.forEach((val,j)=>{
+      const el=document.querySelector(`[data-key="${day}_${j}"]`);
+      if(el) el.value=val;
+    });
+  });
+  const rot=document.querySelector('[data-key="Rotations_0"]');
+  if(rot) rot.value=week12.rotations;
+  const mat=document.querySelector('[data-key="Materials_List"]');
+  if(mat) mat.value=week12.materials;
+  document.getElementById("materialsText").value=week12.materials;
+  Object.entries(week12.readaloud).forEach(([id,val])=>{
+    const el=document.getElementById(id);
+    if(el) el.value=val;
+  });
+  ["Monday","Tuesday","Wednesday","Thursday","Friday"].forEach(day=>{
+    const vals=week12.days[day];
+    const mapping={
+      dailyFocus:`Week 1.2 • ${week12.overview.plan_theme}`,
+      dailyWeWill:vals[0],
+      dailyICan:vals[1],
+      dailyWholeGroup:vals[2],
+      dailyArt:vals[3],
+      dailyLanguage:vals[4],
+      dailyMath:vals[5],
+      dailyAccommodations:vals[6],
+      dailyRotations:`Create & Make — Art / Fine Motor
+Talk Together — Language / Core Word / Read Aloud
+Think & Discover — Math / Technology`,
+      dailyMaterials:vals[7]
+    };
+    Object.entries(mapping).forEach(([id,val])=>localStorage.setItem("sprout_daily_"+day+"_"+id,val));
+  });
+  saveAll();
+  loadDailyFields();
+  renderAdminView();
+  alert("Week 1.2 is loaded! Open each weekday tab to review and edit.");
+}
+
+function getPlanValue(key){
+  const el=document.querySelector(`[data-key="${key}"]`);
+  return el ? el.value : "";
+}
+
+function renderAdminView(){
+  saveAll();
+  const pairs={
+    av_week:"plan_week",av_theme:"plan_theme",av_book:"plan_book",av_core:"plan_core",
+    av_letter:"plan_letter",av_number:"plan_number",av_shape:"plan_shape",av_color:"plan_color",
+    av_eq:"plan_eq",av_vocab:"plan_vocab"
+  };
+  Object.entries(pairs).forEach(([id,key])=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent=getPlanValue(key);
+  });
+  const rows=document.getElementById("adminRows");
+  if(rows){
+    rows.innerHTML=["Monday","Tuesday","Wednesday","Thursday","Friday"].map(day=>{
+      const v=Array.from({length:8},(_,j)=>getPlanValue(`${day}_${j}`));
+      return `<tr>
+        <th>${day}</th>
+        <td><strong>We Will:</strong> ${escapeHtml(v[0])}<br><br><strong>I Can:</strong> ${escapeHtml(v[1])}</td>
+        <td>${escapeHtml(v[2])}</td>
+        <td>${escapeHtml(v[3])}</td>
+        <td>${escapeHtml(v[4])}</td>
+        <td>${escapeHtml(v[5])}</td>
+      </tr>`;
+    }).join("");
+  }
+  const supports=document.getElementById("av_supports");
+  if(supports) supports.innerHTML=["Monday","Tuesday","Wednesday","Thursday","Friday"]
+    .map(d=>`<strong>${d}:</strong> ${escapeHtml(getPlanValue(`${d}_6`))}`).join("<br><br>");
+  const mats=document.getElementById("av_materials");
+  if(mats) mats.innerHTML=escapeHtml(getPlanValue("Materials_List") || document.getElementById("materialsText").value).replace(/\n/g,"<br>");
+}
+
+function escapeHtml(text){
+  return String(text||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+
+function activateTab(i){
+  document.querySelectorAll(".tab").forEach((x,n)=>x.classList.toggle("active",n===i));
+  document.querySelectorAll(".tab-panel").forEach((x,n)=>x.classList.toggle("active",n===i));
+}
+let activeDay = localStorage.getItem("sprout_active_day") || "Monday";
+
+function showScreen(id){
+  saveAll();
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button[data-screen]").forEach(b=>b.classList.toggle("active",b.dataset.screen===id));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function openDay(day){
+  saveDailyFields();
+  activeDay = day;
+  localStorage.setItem("sprout_active_day", day);
+  document.getElementById("dailyTitle").textContent = day + " Command Center";
+  loadDailyFields();
+  showScreen("daily");
+}
+
+const dailyIds = ["dailyAppointments","dailyFocus","dailyWeWill","dailyICan","dailyWholeGroup","dailyArt","dailyLanguage","dailyMath","dailyAccommodations","dailyRotations","dailyMaterials","dailyNotes"];
+
+function saveDailyFields(){
+  dailyIds.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) localStorage.setItem("sprout_daily_"+activeDay+"_"+id,el.value);
+  });
+}
+function loadDailyFields(){
+  dailyIds.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const saved=localStorage.getItem("sprout_daily_"+activeDay+"_"+id);
+    if(saved!==null) el.value=saved;
+    else if(id!=="dailyRotations") el.value="";
+  });
+}
+function addNote(){
+  const input=document.getElementById("brainInput");
+  const val=input.value.trim();
+  if(!val)return;
+  const notes=JSON.parse(localStorage.getItem("sprout_notes")||"[]");
+  notes.push({text:val,done:false});
+  localStorage.setItem("sprout_notes",JSON.stringify(notes));
+  input.value="";
+  renderNotes();
+}
+function renderNotes(){
+  const list=document.getElementById("noteList");
+  const notes=JSON.parse(localStorage.getItem("sprout_notes")||"[]");
+  list.innerHTML="";
+  notes.forEach((n,i)=>{
+    const li=document.createElement("li");
+    if(n.done)li.classList.add("done");
+    li.innerHTML=`<input type="checkbox" ${n.done?"checked":""} onchange="toggleNote(${i})"><span>${n.text}</span><button class="btn btn-soft" style="margin-left:auto;padding:6px 10px" onclick="deleteNote(${i})">Delete</button>`;
+    list.appendChild(li);
+  });
+}
+function toggleNote(i){
+  const notes=JSON.parse(localStorage.getItem("sprout_notes")||"[]");
+  notes[i].done=!notes[i].done;
+  localStorage.setItem("sprout_notes",JSON.stringify(notes));
+  renderNotes();
+}
+function deleteNote(i){
+  const notes=JSON.parse(localStorage.getItem("sprout_notes")||"[]");
+  notes.splice(i,1);
+  localStorage.setItem("sprout_notes",JSON.stringify(notes));
+  renderNotes();
+}
+function saveAll(){
+  saveDailyFields();
+  document.querySelectorAll("input[id],textarea[id],input[data-key],textarea[data-key]").forEach(el=>{
+    const key=el.id||el.dataset.key;
+    localStorage.setItem("sprout_"+key,el.value);
+  });
+  const msg=document.getElementById("savedMsg");
+  msg.style.display="inline-block";
+  setTimeout(()=>msg.style.display="none",1800);
+}
+function loadAll(){
+  document.querySelectorAll("input[id],textarea[id],input[data-key],textarea[data-key]").forEach(el=>{
+    const key=el.id||el.dataset.key;
+    const saved=localStorage.getItem("sprout_"+key);
+    if(saved!==null)el.value=saved;
+  });
+}
+function setDate(){
+  const now=new Date();
+  document.getElementById("today").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  const h=now.getHours();
+  const part=h<12?"morning":h<17?"afternoon":"evening";
+  document.getElementById("greeting").textContent=`Good ${part}, Angela!`;
+}
+buildTabs();
+setDate();
+loadAll();
+if(!localStorage.getItem("sprout_week12_initialized")){
+  Object.entries(week12.overview).forEach(([key,val])=>{
+    const el=document.querySelector(`[data-key="${key}"]`); if(el) el.value=val;
+  });
+  Object.entries(week12.days).forEach(([day,vals])=>vals.forEach((val,j)=>{
+    const el=document.querySelector(`[data-key="${day}_${j}"]`); if(el) el.value=val;
+  }));
+  const rot=document.querySelector('[data-key="Rotations_0"]'); if(rot) rot.value=week12.rotations;
+  const mat=document.querySelector('[data-key="Materials_List"]'); if(mat) mat.value=week12.materials;
+  document.getElementById("materialsText").value=week12.materials;
+  Object.entries(week12.readaloud).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.value=val;});
+  localStorage.setItem("sprout_week12_initialized","true");
+  saveAll();
+}
+document.getElementById("dailyTitle").textContent = activeDay + " Command Center";
+loadDailyFields();
+renderNotes();
+renderAdminView();
+</script>
+</body>
+</html>
